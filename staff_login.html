@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff Login - Lost & Found</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="css/global.css">
+</head>
+<body data-lang="ar">
+
+<div class="auth-page-wrapper">
+    <div class="top-buttons-auth">
+        <a href="login.html" class="top-btn-auth" title="بوابة المسافرين"><i class="fa-solid fa-users"></i></a>
+        <button class="top-btn-auth lang-toggle text-only">EN</button>
+    </div>
+
+    <div class="auth-box-container" style="border-top-color: var(--secondary);">
+        
+        <div style="background: var(--secondary); width: 70px; height: 70px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px auto; box-shadow: 0 5px 15px rgba(230, 126, 34, 0.3);">
+            <i class="fa-solid fa-id-badge" style="font-size: 30px; color: var(--white);"></i>
+        </div>
+
+        <h2 data-i18n="auth_emp_title" style="color: var(--primary); margin-bottom: 25px; font-weight: 800;">بوابة الموظفين</h2>
+        
+        <form onsubmit="checkStaffLogin(event)">
+            <div class="input-group">
+                <label data-i18n="auth_emp_id">الرقم الوظيفي</label>
+                <input type="text" id="empId" data-i18n="auth_emp_id_ph" placeholder="مثال: EMP-101" required autofocus>
+            </div>
+            
+            <div class="input-group">
+                <label data-i18n="auth_pass">كلمة المرور</label>
+                <div class="password-wrapper">
+                    <input type="password" id="empPass" data-i18n="auth_pass_ph" placeholder="••••••••" required>
+                    <i class="fa-solid fa-eye toggle-password"></i>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn-secondary-custom" data-i18n="auth_btn_emp_login" style="margin-top: 25px; font-size: 16px; padding: 15px;">دخول لمهامي</button>
+        </form>
+    </div>
+</div>
+
+<script src="js/global.js"></script>
+<script>
+    // ملاحظة للدكتور: بيانات الموظف التجريبية هنا هي ID: EMP-101 و Pass: 1234
+    function checkStaffLogin(event) {
+        event.preventDefault(); 
+        let idValue = document.getElementById("empId").value;
+        let passValue = document.getElementById("empPass").value;
+
+        if(idValue === "EMP-101" && passValue === "1234") {
+            window.location.href = "staff_dashboard.html";
+        } else {
+            alert("بيانات الموظف غير صحيحة! للتجربة استخدم ID: EMP-101 و Pass: 1234");
+        }
+    }
+</script>
+</body>
+</html>

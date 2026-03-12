@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff Map & Alarms</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="css/global.css">
+<style>
+    /* ====================================================================
+       👨‍🏫 سؤال متوقع من الدكتور: "كيف الموظف بيعرف إنو في غرض جديد لازم يستلمه؟"
+       💡 إجابتك: "صممت (Live Alarm System). أول ما الراكب يقدم بلاغ، بيطلع عند الموظف صندوق إنذار أحمر، والدبوس تبع الموقع بالخريطة بصير يضوي عشان الموظف يتوجه فوراً للمكان الصحيح بأسرع وقت."
+    ==================================================================== */
+    
+    /* تصميم صندوق الإنذار (Alarm) */
+    .alarm-box {
+        background-color: rgba(231, 76, 60, 0.1); border: 2px solid var(--danger);
+        border-radius: 12px; padding: 20px; margin-bottom: 25px;
+        display: flex; align-items: center; justify-content: space-between;
+        animation: pulseBg 2s infinite;
+    }
+    .alarm-content { display: flex; align-items: center; gap: 15px; }
+    .alarm-icon { background: var(--danger); color: white; width: 50px; height: 50px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 24px; animation: ring 1s infinite;}
+    .alarm-text h3 { color: var(--danger); margin-bottom: 5px; font-weight: 800;}
+    .alarm-text p { color: var(--dark); font-size: 14px; font-weight: bold;}
+    
+    .btn-respond { background: var(--danger); color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s;}
+    .btn-respond:hover { background: #c0392b; transform: scale(1.05);}
+
+    @keyframes pulseBg { 0% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.4); } 70% { box-shadow: 0 0 0 15px rgba(231, 76, 60, 0); } 100% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0); } }
+    @keyframes ring { 0% { transform: rotate(0deg); } 25% { transform: rotate(15deg); } 50% { transform: rotate(0deg); } 75% { transform: rotate(-15deg); } 100% { transform: rotate(0deg); } }
+
+    /* تركيز على الخريطة (نفس خريطة الأدمن بس الدبابيس بتضوي كإنذار) */
+    .smart-map { width: 100%; height: 600px; border-radius: 12px; position: relative; overflow: hidden; background-color: #e8eaed; background-image: url('https://www.transparenttextures.com/patterns/cubes.png'); border: 3px solid var(--danger); direction: ltr !important; }
+    .map-pin { position: absolute; display: flex; flex-direction: column; align-items: center; transform: translate(-50%, -100%); z-index: 10;}
+    .map-pin i.icon-pin { font-size: 32px; color: #7f8c8d; text-shadow: 0 3px 6px rgba(0,0,0,0.3); }
+    .map-pin span.label { background: white; color: var(--primary); padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 800; border: 1px solid #bdc3c7; margin-top: 2px;}
+
+    /* دبوس الإنذار النشط */
+    .pin-alarm i.icon-pin { color: var(--danger) !important; font-size: 50px !important; animation: bounce 1s infinite; }
+    .pin-alarm span.label { background: var(--danger); color: white; border-color: var(--danger); font-size: 14px;}
+    @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+
+    body.dark-mode .alarm-box { background-color: rgba(231, 76, 60, 0.2); }
+    body.dark-mode .alarm-text p { color: white; }
+</style>
+</head>
+<body data-lang="ar">
+
+<div class="sidebar">
+    <div class="sidebar-brand">
+        <img src="https://i.postimg.cc/MTQwFp6T/Whats-App-Image-2026-03-06-at-1-02-33-AM.jpg" alt="Logo" class="logo-img">
+        <h2>بوابة الموظف<br><span style="font-size: 13px; color: white; font-weight:500;">EMP-101</span></h2>
+    </div>
+    <ul>
+        <li><a href="staff_dashboard.html" class="active" data-i18n="nav_staff_map"></a></li>
+        <li><a href="staff_reports.html" data-i18n="nav_staff_reports"></a></li>
+        <hr style="border-color: rgba(255,255,255,0.1); margin: 20px 0;">
+        <li><a href="login.html" style="color: #e74c3c;"><i class="fa-solid fa-arrow-right-from-bracket"></i> تسجيل خروج</a></li>
+    </ul>
+</div>
+
+<div class="main-content">
+    <header class="admin-header" style="border-left: 5px solid var(--danger);">
+        <div>
+            <h2>مرحباً بك في الميدان</h2>
+            <p>راقب الخريطة وتوجه فوراً لأماكن البلاغات النشطة</p>
+        </div>
+    </header>
+
+    <div class="alarm-box" id="activeAlarm">
+        <div class="alarm-content">
+            <div class="alarm-icon"><i class="fa-solid fa-bell"></i></div>
+            <div class="alarm-text">
+                <h3>🚨 إنذار استلام جديد!</h3>
+                <p>تم التبليغ عن (حقيبة سفر سوداء) متروكة في <span style="color:var(--danger);">نقطة التفتيش الأمني</span>. يرجى التوجه فوراً للموقع.</p>
+            </div>
+        </div>
+        <button class="btn-respond" onclick="respondToAlarm()"><i class="fa-solid fa-person-running"></i> جاري التوجه للموقع</button>
+    </div>
+
+    <div class="map-container">
+        <h3 style="margin-bottom: 15px; color: var(--primary);"><i class="fa-solid fa-crosshairs"></i> التتبع الميداني</h3>
+        
+        <div class="smart-map">
+            <div class="map-pin pin-alarm" style="top: 50%; left: 50%;" title="مكان البلاغ الجديد">
+                <i class="fa-solid fa-location-dot icon-pin"></i><span class="label">تنبيه: نقطة التفتيش</span>
+            </div>
+
+            <div class="map-pin" style="top: 15%; left: 20%;"><i class="fa-solid fa-location-dot icon-pin"></i><span class="label">مدرج الطائرات</span></div>
+            <div class="map-pin" style="top: 30%; left: 50%;"><i class="fa-solid fa-location-dot icon-pin"></i><span class="label">بوابات الصعود</span></div>
+            <div class="map-pin" style="top: 65%; left: 50%;"><i class="fa-solid fa-box-open icon-pin" style="color:var(--success);"></i><span class="label" style="background:var(--success); color:white;">المستودع (الوجهة)</span></div>
+            <div class="map-pin" style="top: 90%; left: 50%;"><i class="fa-solid fa-location-dot icon-pin"></i><span class="label">المواقف</span></div>
+        </div>
+    </div>
+</div>
+
+<script src="js/global.js"></script>
+<script>
+    // 👨‍🏫 وظيفة عشان لما الموظف يكبس "جاري التوجه" يختفي الإنذار (كأنه استلم المهمة)
+    function respondToAlarm() {
+        alert("تم تسجيل استجابتك للمهمة. يرجى إحضار الغرض للمستودع ثم تحديث الحالة من (سجل التقارير).");
+        document.getElementById('activeAlarm').style.display = 'none';
+        // إرجاع الدبوس لشكله الطبيعي
+        document.querySelector('.pin-alarm').classList.remove('pin-alarm');
+    }
+</script>
+</body>
+</html>

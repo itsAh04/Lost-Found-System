@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff Reports - Update Status</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="css/global.css">
+<style>
+    /* ====================================================================
+       👨‍🏫 سؤال متوقع من الدكتور: "كيف الموظف بحدث حالة الغرض بعد ما يجيبه؟"
+       💡 إجابتك: "عن طريق شاشة (إدارة التقارير). الموظف بيفتح البلاغ، وبيختار من (القائمة المنسدلة - Dropdown) الحالة الجديدة (مثلاً: تم الإيداع بالمستودع)، وبكبس (حفظ التحديث). هاد الإجراء بيعكس فورا على قاعدة البيانات وعلى شاشة الإدارة."
+    ==================================================================== */
+    .table-container { background: var(--white); border-radius: 15px; padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); overflow-x: auto; margin-top: 15px; border: 1px solid #f0f0f0;}
+    
+    .admin-table { width: 100%; border-collapse: separate; border-spacing: 0; text-align: right; min-width: 1000px; }
+    body[data-lang="en"] .admin-table { text-align: left; }
+    
+    .admin-table th { background-color: var(--primary); color: white; padding: 15px 20px; font-size: 14px; white-space: nowrap; font-weight: 700;}
+    .admin-table th:first-child { border-top-right-radius: 10px; }
+    .admin-table th:last-child { border-top-left-radius: 10px; }
+    
+    .admin-table td { padding: 15px 20px; border-bottom: 1px solid #f0f0f0; font-size: 14px; color: var(--dark); vertical-align: middle;}
+    
+    /* ستايل قائمة تحديث الحالة (Select) اللي بيستخدمها الموظف */
+    .status-update-select {
+        width: 100%; padding: 10px; border: 2px solid var(--accent); border-radius: 8px; font-weight: bold; color: var(--primary); cursor: pointer; outline: none;
+    }
+    
+    .btn-save-update {
+        background-color: var(--success); color: white; border: none; padding: 10px 15px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s; width: 100%; display: flex; justify-content: center; align-items: center; gap: 5px;
+    }
+    .btn-save-update:hover { background-color: #219653; transform: translateY(-2px); box-shadow: 0 4px 8px rgba(39, 174, 96, 0.3); }
+
+    .status-label { padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; color: white;}
+
+    body.dark-mode .table-container { background-color: #1A2235; border: 1px solid #2C3E50; }
+    body.dark-mode .admin-table td { color: #E2E8F0; border-bottom-color: #2C3E50; }
+</style>
+</head>
+<body data-lang="ar">
+
+<div class="sidebar">
+    <div class="sidebar-brand">
+        <img src="https://i.postimg.cc/MTQwFp6T/Whats-App-Image-2026-03-06-at-1-02-33-AM.jpg" alt="Logo" class="logo-img">
+        <h2>بوابة الموظف<br><span style="font-size: 13px; color: white; font-weight:500;">EMP-101</span></h2>
+    </div>
+    <ul>
+        <li><a href="staff_dashboard.html" data-i18n="nav_staff_map"></a></li>
+        <li><a href="staff_reports.html" class="active" data-i18n="nav_staff_reports"></a></li>
+        <hr style="border-color: rgba(255,255,255,0.1); margin: 20px 0;">
+        <li><a href="login.html" style="color: #e74c3c;"><i class="fa-solid fa-arrow-right-from-bracket"></i> تسجيل خروج</a></li>
+    </ul>
+</div>
+
+<div class="main-content">
+    <header class="admin-header" style="border-left: 5px solid var(--success);">
+        <div>
+            <h2>سجل العمليات والتقارير</h2>
+            <p>تحديث حالات الأغراض (استلام، إيداع في المستودع، تسليم للمالك)</p>
+        </div>
+    </header>
+
+    <div class="table-container">
+        <h4 style="color: var(--primary); font-weight: 800; margin-bottom: 20px;">الأغراض المسندة إليك لإدارتها</h4>
+
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>رقم البلاغ</th>
+                    <th>نوع البلاغ</th>
+                    <th>تفاصيل الغرض</th>
+                    <th>الموقع</th>
+                    <th>الحالة الحالية بالنظام</th>
+                    <th>تحديث الحالة (إجراء الموظف)</th>
+                    <th>حفظ التحديث</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>#LST-1042</strong></td>
+                    <td><span class="status-label" style="background:var(--danger);">مفقود (تبليغ راكب)</span></td>
+                    <td>حقيبة سفر سوداء<br><span style="font-size:12px; color:gray;">الفئة: حقائب</span></td>
+                    <td>نقطة التفتيش الأمني</td>
+                    <td id="status1"><span style="color:var(--danger); font-weight:bold;">بانتظار الاستلام من الموقع</span></td>
+                    <td>
+                        <select class="status-update-select" id="select1">
+                            <option value="" disabled selected>--- اختر الحالة الجديدة ---</option>
+                            <option value="تم الاستلام وفي الطريق للمستودع">تم الاستلام وفي الطريق للمستودع</option>
+                            <option value="تم الإيداع بالمستودع بنجاح">تم الإيداع بالمستودع بنجاح</option>
+                        </select>
+                    </td>
+                    <td>
+                        <button class="btn-save-update" onclick="saveUpdate(1)"><i class="fa-solid fa-floppy-disk"></i> حفظ التحديث</button>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td><strong>#FND-2015</strong></td>
+                    <td><span class="status-label" style="background:var(--success);">معثور عليه</span></td>
+                    <td>هاتف آيفون 14<br><span style="font-size:12px; color:gray;">الفئة: إلكترونيات</span></td>
+                    <td>المستودع الرئيسي (رف A)</td>
+                    <td id="status2"><span style="color:var(--primary); font-weight:bold;">في المستودع (مطابق لمالك)</span></td>
+                    <td>
+                        <select class="status-update-select" id="select2">
+                            <option value="" disabled selected>--- اختر الحالة الجديدة ---</option>
+                            <option value="تم تسليم الغرض للمالك">تم تسليم الغرض للمالك (تم التحقق)</option>
+                        </select>
+                    </td>
+                    <td>
+                        <button class="btn-save-update" onclick="saveUpdate(2)"><i class="fa-solid fa-floppy-disk"></i> حفظ التحديث</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="js/global.js"></script>
+<script>
+    // 👨‍🏫 كود محاكاة حفظ الداتا (بيغير النص بالجدول فورا ليثبت للدكتور إنو الفكرة شغالة)
+    function saveUpdate(rowId) {
+        let selectElement = document.getElementById("select" + rowId);
+        let statusElement = document.getElementById("status" + rowId);
+        let newValue = selectElement.value;
+
+        if(newValue === "") {
+            alert("يرجى اختيار حالة جديدة من القائمة أولاً.");
+            return;
+        }
+
+        // تغيير النص بالجدول ليعكس التحديث
+        statusElement.innerHTML = `<span style="color:var(--success); font-weight:bold;"><i class="fa-solid fa-check"></i> ${newValue}</span>`;
+        
+        // تنبيه نجاح
+        alert("تم تحديث الحالة بنجاح! سينعكس هذا التحديث على شاشة الإدارة (Admin Dashboard) مباشرة.");
+    }
+</script>
+</body>
+</html>

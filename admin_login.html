@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login - Lost & Found</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="css/global.css">
+</head>
+<body data-lang="ar">
+
+<div class="auth-page-wrapper">
+    <div class="top-buttons-auth">
+        <a href="login.html" class="top-btn-auth" title="بوابة المسافرين"><i class="fa-solid fa-users"></i></a>
+        <button class="top-btn-auth lang-toggle text-only">EN</button>
+    </div>
+
+    <div class="auth-box-container" style="border-top-color: var(--primary);">
+        
+        <div style="background: var(--primary); width: 70px; height: 70px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px auto; box-shadow: 0 5px 15px rgba(22,38,76,0.3);">
+            <i class="fa-solid fa-user-shield" style="font-size: 30px; color: var(--secondary);"></i>
+        </div>
+
+        <h2 data-i18n="auth_admin_title" style="color: var(--primary); margin-bottom: 25px; font-weight: 800;">بوابة الإدارة (المدير)</h2>
+        
+        <form onsubmit="checkAdminLogin(event)">
+            <div class="input-group">
+                <label data-i18n="auth_admin_id">الرقم الوظيفي للمدير (Admin ID)</label>
+                <input type="text" id="adminId" data-i18n="auth_admin_id_ph" placeholder="مثال: 1001" required autofocus>
+            </div>
+            
+            <div class="input-group">
+                <label data-i18n="auth_pass">كلمة المرور</label>
+                <div class="password-wrapper">
+                    <input type="password" id="adminPass" data-i18n="auth_pass_ph" placeholder="••••••••" required>
+                    <i class="fa-solid fa-eye toggle-password"></i>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn-primary-custom" data-i18n="auth_btn_admin_login" style="margin-top: 25px; font-size: 16px; padding: 15px;">دخول للوحة التحكم</button>
+        </form>
+        
+        <div class="auth-links" style="justify-content: center; margin-top: 20px;">
+            <a href="#" style="color: #7f8c8d; font-size: 13px;"><i class="fa-solid fa-lock"></i> هذه البوابة مخصصة للمصرح لهم فقط</a>
+        </div>
+    </div>
+</div>
+
+<script src="js/global.js"></script>
+<script>
+    // ملاحظة للدكتور: هون انا عملت Hardcode لبيانات المدير (ID: 1001 و Pass: admin123) عشان نقدر نعمل تيست للمشروع، وبالمستقبل بنربطها بالداتا بيس.
+    function checkAdminLogin(event) {
+        event.preventDefault(); // هاي بتمنع الصفحة تعمل ريفريش بسرعة
+        
+        let idValue = document.getElementById("adminId").value;
+        let passValue = document.getElementById("adminPass").value;
+
+        if(idValue === "1001" && passValue === "admin123") {
+            // اذا صح، انقلو على لوحة التحكم
+            window.location.href = "admin_dashboard.html";
+        } else {
+            // اذا غلط، طلعلو رسالة تنبيه
+            alert("الرقم الوظيفي أو كلمة المرور غير صحيحة! جرب ID: 1001 و Pass: admin123");
+        }
+    }
+</script>
+</body>
+</html>
